@@ -13,14 +13,18 @@ def override_user():
     app.dependency_overrides.clear()
 
 def test_profile(override_user):
-    response = client.get('/profile')
+    response = client.get(
+        '/profile', 
+        headers= {"X-API-Key": "example-secret-key"})
     assert response.status_code==200
     assert response.json()=={
         "profile":{"username":"Bob"}
     }
 
 def test_real_profile():
-    response = client.get('/profile')
+    response = client.get(
+        '/profile',
+        headers= {"X-API-Key": "example-secret-key"})
     assert response.status_code == 200
     assert response.json() == {
     "profile": {"username": "Alice"}
@@ -29,3 +33,4 @@ def test_real_profile():
 def test_nonexistent_endpoint():
     response = client.get("/nonexistent")
     assert response.status_code == 404
+    assert response.json() == {"detail": "Not Found"}

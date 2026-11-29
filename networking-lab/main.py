@@ -1,5 +1,5 @@
 ##main.py
-from fastapi import FastAPI, Depends
+from fastapi import FastAPI, Depends, Header, HTTPException
 from pydantic import BaseModel, ConfigDict
 import hmac
 
@@ -7,6 +7,15 @@ app= FastAPI()
 class Message(BaseModel):
     model_config = ConfigDict(extra="forbid")
     text: str
+
+def verify_api_key(x_api_key:str | None = Header(default=None) ):
+    expected_api_key= "example-secret-key"
+
+    if x_api_key!= expected_api_key:
+        raise HTTPException(
+            status_code=401,
+            detail="Invalid or missing api key"
+        )
 
 def get_shared_user():
     print("Executing shared user.")
@@ -100,7 +109,7 @@ def get_conversations(user_id: int, limit:int=20):
 def conversation(data: dict = Depends(get_conversation)):
     return data
 
-@app.get("/profile")
+@app.get("/profile", dependencies= [Depends(verify_api_key)])
 def get_profile(user:dict = Depends(get_shared_user)):
     return {"profile": user}
 
